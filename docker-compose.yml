@@ -1,0 +1,28 @@
+services:
+  discoveryserver:
+    build:
+      context: ./discoveryserver
+      dockerfile: Dockerfile
+    container_name: discoveryserver
+    ports:
+      - "8761:8761"
+    environment:
+      - EUREKA_INSTANCE_HOSTNAME=discoveryserver
+    networks:
+      - microservices-net
+    restart: unless-stopped
+
+  # Future microservices can be added below, e.g.:
+  # my-service:
+  #   build:
+  #     context: ./my-service
+  #   depends_on:
+  #     - discoveryserver
+  #   environment:
+  #     - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discoveryserver:8761/eureka/
+  #   networks:
+  #     - microservices-net
+
+networks:
+  microservices-net:
+    driver: bridge
