@@ -32,12 +32,12 @@ jobs:
           -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
 
       - name: Build Container
-        run: docker build -t cc-assignment:${{ github.sha }} .
+        run: docker build -t cc-miniproject:${{ github.sha }} .
 
       - name: Aqua Security Trivy Scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: 'cc-assignment:${{ github.sha }}'
+          image-ref: 'cc-miniproject:${{ github.sha }}'
           format: 'table'
           exit-code: '0'
           severity: 'CRITICAL'
@@ -58,5 +58,5 @@ jobs:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
         run: |
-          docker tag cc-assignment:${{ github.sha }} $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}
+          docker tag cc-miniproject:${{ github.sha }} $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}
