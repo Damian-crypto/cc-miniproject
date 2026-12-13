@@ -7,6 +7,10 @@ on:
 jobs:
   build-and-secure:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [apigateway, discoveryserver, userservice]
 
     steps:
       - name: Checkout Code
@@ -20,7 +24,8 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
 
-      - name: SonarCloud SAST Scan
+      - name: SonarCloud SAST Scan (${{ matrix.service }})
+        working-directory: ./${{ matrix.service }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -28,13 +33,13 @@ jobs:
           SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
         run: mvn verify sonar:sonar -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }} || true
 
-      - name: Build Container
-        run: docker build -t cc-miniproject:${{ github.sha }} .
+      - name: Build Container (${{ matrix.service }})
+        run: docker build -t cc-miniproject:${{ matrix.service }}-${{ github.sha }} ./${{ matrix.service }}
 
-      - name: Aqua Security Trivy Scan
+      - name: Aqua Security Trivy Scan (${{ matrix.service }})
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: 'cc-miniproject:${{ github.sha }}'
+          image-ref: 'cc-miniproject:${{ matrix.service }}-${{ github.sha }}'
           format: 'table'
           exit-code: '0'
           severity: 'CRITICAL'
@@ -50,10 +55,10 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Push Container Image to ECR
+      - name: Push Container Image to ECR (${{ matrix.service }})
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
         run: |
-          docker tag cc-miniproject:${{ github.sha }} $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}
+          docker tag cc-miniproject:${{ matrix.service }}-${{ github.sha }} $ECR_REGISTRY/$ECR_REPOSITORY:${{ matrix.service }}-${{ github.sha }}
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:${{ matrix.service }}-${{ github.sha }}
