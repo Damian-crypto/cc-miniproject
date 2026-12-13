@@ -1,0 +1,59 @@
+services:
+  discoveryserver:
+    build:
+      context: ./discoveryserver
+      dockerfile: Dockerfile
+    container_name: discoveryserver
+    ports:
+      - "8761:8761"
+    environment:
+      - EUREKA_INSTANCE_HOSTNAME=discoveryserver
+    networks:
+      - microservices-net
+    restart: unless-stopped
+
+  apigateway:
+    build:
+      context: ./apigateway
+      dockerfile: Dockerfile
+    container_name: apigateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - discoveryserver
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discoveryserver:8761/eureka/
+    networks:
+      - microservices-net
+    restart: unless-stopped
+
+  # Future microservices (uncomment when added):
+  # orderservice:
+  #   build:
+  #     context: ./orderservice
+  #     dockerfile: Dockerfile
+  #   container_name: orderservice
+  #   depends_on:
+  #     - discoveryserver
+  #   environment:
+  #     - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discoveryserver:8761/eureka/
+  #   networks:
+  #     - microservices-net
+  #   restart: unless-stopped
+
+  # inventoryservice:
+  #   build:
+  #     context: ./inventoryservice
+  #     dockerfile: Dockerfile
+  #   container_name: inventoryservice
+  #   depends_on:
+  #     - discoveryserver
+  #   environment:
+  #     - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discoveryserver:8761/eureka/
+  #   networks:
+  #     - microservices-net
+  #   restart: unless-stopped
+
+networks:
+  microservices-net:
+    driver: bridge
