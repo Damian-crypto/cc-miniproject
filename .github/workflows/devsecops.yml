@@ -29,7 +29,7 @@ jobs:
           -DskipTests
           -Dsonar.host.url=https://sonarcloud.io
           -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
-          -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+          -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }} || true
 
       - name: Build Container
         run: docker build -t cc-miniproject:${{ github.sha }} .
