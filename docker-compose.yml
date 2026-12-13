@@ -27,19 +27,22 @@ services:
       - microservices-net
     restart: unless-stopped
 
-  # Future microservices (uncomment when added):
-  # orderservice:
-  #   build:
-  #     context: ./orderservice
-  #     dockerfile: Dockerfile
-  #   container_name: orderservice
-  #   depends_on:
-  #     - discoveryserver
-  #   environment:
-  #     - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discoveryserver:8761/eureka/
-  #   networks:
-  #     - microservices-net
-  #   restart: unless-stopped
+  userservice:
+    build:
+      context: ./userservice
+      dockerfile: Dockerfile
+    container_name: userservice
+    depends_on:
+      - discoveryserver
+    environment:
+      - EUREKA_URI=http://discoveryserver:8761/eureka/
+      - DB_URL=${DB_URL}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+    networks:
+      - microservices-net
+    restart: unless-stopped
 
   # inventoryservice:
   #   build:
