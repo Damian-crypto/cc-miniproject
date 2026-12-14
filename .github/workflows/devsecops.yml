@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [apigateway, discoveryserver, userservice]
+        service: [apigateway, discoveryserver, userservice, inventoryservice, orderservice]
 
     steps:
       - name: Checkout Code
