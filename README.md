@@ -12,6 +12,14 @@ Spring Cloud mini project with Eureka discovery, an API gateway, and domain serv
 | inventoryservice | 8082 | `/api/inventory/**` |
 | orderservice | 8083 | `/api/orders/**` |
 
+## User API
+
+- `POST /api/auth/register` — register user
+- `POST /api/auth/login` — login and obtain JWT
+- `GET /api/auth/validate` — validate token (authenticated)
+- `GET /api/users/me` — get current user profile (authenticated)
+- `PUT /api/users/{id}/role` — update user role (`ADMIN`)
+
 ## Inventory API
 
 - `POST /api/inventory` — create item
