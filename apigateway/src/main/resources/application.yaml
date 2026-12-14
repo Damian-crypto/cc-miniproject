@@ -14,15 +14,16 @@ spring:
               uri: lb://userservice
               predicates:
                 - Path=/api/auth/**, /api/users/**
-          # Future service routes (uncomment when services are added):
-          #   - id: orderservice
-          #     uri: lb://orderservice
-          #     predicates:
-          #       - Path=/api/orders/**
-          #   - id: inventoryservice
-          #     uri: lb://inventoryservice
-          #     predicates:
-          #       - Path=/api/inventory/**
+            - id: inventoryservice
+              uri: lb://inventoryservice
+              predicates:
+                - Path=/api/inventory/**
+            - id: orderservice
+              uri: lb://orderservice
+              predicates:
+                - Path=/api/orders/**
+
+
 
 server:
   port: 8080

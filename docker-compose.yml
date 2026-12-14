@@ -44,18 +44,37 @@ services:
       - microservices-net
     restart: unless-stopped
 
-  # inventoryservice:
-  #   build:
-  #     context: ./inventoryservice
-  #     dockerfile: Dockerfile
-  #   container_name: inventoryservice
-  #   depends_on:
-  #     - discoveryserver
-  #   environment:
-  #     - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discoveryserver:8761/eureka/
-  #   networks:
-  #     - microservices-net
-  #   restart: unless-stopped
+  inventoryservice:
+    build:
+      context: ./inventoryservice
+      dockerfile: Dockerfile
+    container_name: inventoryservice
+    depends_on:
+      - discoveryserver
+    environment:
+      - EUREKA_URI=http://discoveryserver:8761/eureka/
+      - DB_URL=${DB_URL}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+    networks:
+      - microservices-net
+    restart: unless-stopped
+
+  orderservice:
+    build:
+      context: ./orderservice
+      dockerfile: Dockerfile
+    container_name: orderservice
+    depends_on:
+      - discoveryserver
+    environment:
+      - EUREKA_URI=http://discoveryserver:8761/eureka/
+      - DB_URL=${DB_URL}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+    networks:
+      - microservices-net
+    restart: unless-stopped
 
 networks:
   microservices-net:
